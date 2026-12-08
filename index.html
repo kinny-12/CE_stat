@@ -476,7 +476,7 @@ $('xl').onclick=e=>{
 $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('off',x.dataset.v!==b.dataset.go));
   $('menu').querySelectorAll('button').forEach(x=>x.toggleAttribute('aria-current',x===b));
-  document.querySelector('.filters').hidden=b.dataset.go==='spec';scrollTo(0,0)};
+  document.querySelector('.filters').hidden=b.dataset.go==='spec';$('xl').hidden=['trn','dom','wil','inst'].includes(b.dataset.go);scrollTo(0,0)};
 initFilters();render();
 </script>
 
