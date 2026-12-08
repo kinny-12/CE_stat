@@ -417,24 +417,24 @@ function tween(el,to,dec,suf,from){
 }
 function renderSpec(R){
   const m=new Map();
-  R.forEach(r=>{let g=m.get(r.sc);if(!g){g={sc:r.sc,names:new Set(),inst:new Set(),t:0,n:0};m.set(r.sc,g)}g.names.add(r.s);g.inst.add(r.ic);g.t+=r.t;g.n+=r.n});
+  R.forEach(r=>{const nm=r.s.trim().replace(/\s+/g,' '),key=r.sc+'|'+nm;let g=m.get(key);if(!g){g={sc:r.sc,names:new Set(),inst:new Set(),t:0,n:0};m.set(key,g)}g.names.add(nm);g.inst.add(r.ic);g.t+=r.t;g.n+=r.n});
   const G=[...m.values()].map(g=>({sc:g.sc,s:[...g.names].join(' / '),ni:g.inst.size,t:g.t,n:g.n,p:g.t?g.n/g.t*100:0}));
   const tot=G.reduce((a,g)=>a+g.t,0),fem=G.reduce((a,g)=>a+g.n,0);
   const byT=[...G].sort((a,b)=>b.t-a.t),top=byT[0];
   const prev=[...$('spKpis').querySelectorAll('b')].map(b=>b._cur);
-  const K=[['عدد التخصصات',G.length,0,'']];
+  const K=[['عدد التخصصات',new Set(G.map(g=>g.sc)).size,0,'']];
   $('spKpis').innerHTML=K.map(([l,v],k)=>`<div class="kpi${k?'':' main'}"><small>${l}</small><b>${fmt(v)}</b></div>`).join('')+
     (top?`<div class="kpi top"><small>الأكثر تسجيلًا</small><strong>${esc(top.s)}</strong><i>${fmt(top.t)} متكون · ${top.ni} مؤسسة</i></div>`:'')+(st.i?`<div class="kpi top"><small>المؤسسة (${esc(st.i)})</small><strong>${esc(((D.find(r=>r.ic==st.i)||{}).i||'').replace(/ \(.*$/,''))}</strong><span class="dom">المجال: ${esc(DOM[st.i]||'غير محدد')}</span><i>${esc((D.find(r=>r.ic==st.i)||{}).w||'')}</i></div>`:'');
   $('spKpis').querySelectorAll('b').forEach((b,k)=>tween(b,K[k][1],K[k][2],K[k][3],prev[k]));
   const all=!!(st.w||st.i);
   $('spTop').textContent=all?`كل التخصصات (${G.length})`:'أعلى 10 تخصصات';
-  bars($('spBars'),(all?byT:byT.slice(0,10)).map(g=>({k:g.sc,name:g.s,code:g.sc,t:g.t,n:g.n})),Math.max(0,...byT.map(g=>g.t)));
+  bars($('spBars'),(all?byT:byT.slice(0,10)).map(g=>({k:esc(g.sc+'|'+g.s),name:g.s,code:g.sc,t:g.t,n:g.n})),Math.max(0,...byT.map(g=>g.t)));
   const q=st.sq.trim().toLowerCase();
   const rows=G.filter(g=>!q||(g.s+' '+g.sc).toLowerCase().includes(q));
   head($('tS'),[['sc','الرمز'],['s','التخصص'],['ni','عدد المؤسسات','n'],['t','العدد الكلي','n'],['n','منهم إناث','n'],['p','نسبة الإناث','n']],'sortS');
   sorter(rows,st.sortS);
   $('spCnt').textContent=fmt(rows.length);
-  $('tS').tBodies[0].innerHTML=rows.map(g=>`<tr class="ex" tabindex="0" data-sc="${esc(g.sc)}" aria-expanded="false"><td>${esc(g.sc)}</td><td>${esc(g.s)}</td><td class="n">${g.ni}</td><td class="n">${fmt(g.t)}</td><td class="n">${fmt(g.n)}</td><td class="n">${g.p.toFixed(1)}%</td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد نتائج</td></tr>';
+  $('tS').tBodies[0].innerHTML=rows.map(g=>`<tr class="ex" tabindex="0" data-sc="${esc(g.sc)}" data-s="${esc(g.s)}" aria-expanded="false"><td>${esc(g.sc)}</td><td>${esc(g.s)}</td><td class="n">${g.ni}</td><td class="n">${fmt(g.t)}</td><td class="n">${fmt(g.n)}</td><td class="n">${g.p.toFixed(1)}%</td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد نتائج</td></tr>';
   const rt=rows.reduce((a,g)=>a+g.t,0),rn=rows.reduce((a,g)=>a+g.n,0);
   $('tS').tFoot.innerHTML=`<tr><td colspan="2">المجموع</td><td class="n">${new Set(R.map(r=>r.ic)).size}</td><td class="n">${fmt(rt)}</td><td class="n">${fmt(rn)}</td><td class="n">${pct(rn,rt)}</td></tr>`;
 }
@@ -443,7 +443,7 @@ function toggleSp(e){
   const nx=tr.nextElementSibling;
   if(nx&&nx.classList.contains('subrow')){nx.remove();tr.setAttribute('aria-expanded','false');return}
   const m=new Map();
-  D.filter(r=>r.sc===tr.dataset.sc&&(!st.w||r.wn==st.w)&&(!st.i||r.ic==st.i)).forEach(r=>{
+  D.filter(r=>r.sc===tr.dataset.sc&&r.s.trim().replace(/\s+/g,' ')===tr.dataset.s&&(!st.w||r.wn==st.w)&&(!st.i||r.ic==st.i)).forEach(r=>{
     let g=m.get(r.ic);if(!g){g={name:short(r.i)||r.i,w:r.w,t:0,n:0};m.set(r.ic,g)}g.t+=r.t;g.n+=r.n});
   const li=[...m.values()].sort((a,b)=>b.t-a.t).map(g=>`<li><span>${esc(g.name)} · ${esc(g.w)}</span><span>${fmt(g.t)} · إناث ${fmt(g.n)}</span></li>`).join('');
   tr.insertAdjacentHTML('afterend',`<tr class="subrow"><td colspan="6"><ul>${li}</ul></td></tr>`);
