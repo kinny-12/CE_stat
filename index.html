@@ -310,7 +310,25 @@ function renderTr(){
   const GR=[['استاذ التكوين المهني','أستاذ التكوين المهني','var(--total)'],[P+'الرتبة الأولى','أستاذ متخصص رتبة 1','var(--sub)'],[P+'الرتبة الثانية','أستاذ متخصص رتبة 2','var(--warn)'],[P+'مكلف بالهندسة البيداغوجية','أستاذ هندسة بيداغوجية','color-mix(in srgb,var(--total) 50%,var(--bg))'],['أستاذ مؤقت','أستاذ مؤقت','color-mix(in srgb,var(--sub) 50%,var(--bg))']];
   const scope=T.filter(r=>(!st.w||WN.get(r.ic)==st.w)&&(!st.i||r.ic==st.i));
   const cnt=GR.map(g=>scope.filter(r=>r.tc===g[0]).length);
+  const prevB=[...$('trStats').querySelectorAll('.tk b')].map(b=>+b.textContent.replace(/,/g,''));
+  const prevW=[...$('trStats').querySelectorAll('.trbar i')].map(i=>i.style.width);
   $('trStats').innerHTML=`<div class="trbar" aria-hidden="true">${GR.map((g,k)=>`<i style="width:${scope.length?cnt[k]/scope.length*100:0}%;background:${g[2]}"></i>`).join('')}</div><div class="trcards"><button type="button" class="tk tot" data-g="" aria-pressed="${!st.tg}"><small>عدد المكونين</small><b>${fmt(scope.length)}</b><i>اضغط لإلغاء التحديد</i></button>${GR.map((g,k)=>`<button type="button" class="tk" data-g="${k}" aria-pressed="${st.tg===g[0]}" style="--c:${g[2]}"><small>${g[0]}</small><b>${fmt(cnt[k])}</b><i>${pct(cnt[k],scope.length)}</i></button>`).join('')}</div>`;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&prevB.length){
+    $('trStats').querySelectorAll('.tk b').forEach((el,k)=>{
+      const from=prevB[k],to=+el.textContent.replace(/,/g,'');
+      if(from===undefined||from===to)return;
+      el.textContent=fmt(from);
+      let t0;
+      const step=now=>{t0??=now;const x=Math.min(1,(now-t0)/700);
+        el.textContent=fmt(Math.round(from+(to-from)*(1-Math.pow(1-x,3))));if(x<1)requestAnimationFrame(step)};
+      requestAnimationFrame(step);
+    });
+    $('trStats').querySelectorAll('.trbar i').forEach((el,k)=>{
+      const w=el.style.width;if(prevW[k]===undefined)return;
+      el.style.width=prevW[k];
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.width=w}));
+    });
+  }
   $('trStats').onclick=e=>{const b=e.target.closest('button[data-g]');if(!b)return;const g=b.dataset.g===''?'':GR[+b.dataset.g][0];st.tg=st.tg===g?'':g;renderTr()};
   $('trNm').textContent=st.i?((D.find(r=>r.ic==st.i)||{}).i||''):'';
   const has=!!st.i||!!st.tg;
