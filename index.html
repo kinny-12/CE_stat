@@ -905,6 +905,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 @media(max-width:820px){.mp-card{flex-direction:column-reverse;height:auto;min-height:0}.mp-side{flex:none;max-height:260px;border-inline-end:0;border-top:1px solid var(--line)}.mp-mapw{height:62vh;min-height:360px;flex:none}.mp-leg{display:none}}
 .leaflet-tile-pane{transition:filter .4s ease}
 .mp-mv .leaflet-tile-pane{filter:blur(2.5px)}
+.mp-pp .eq-btn,.mp-pp .eq-btn:hover,.mp-pp .eq-btn:active,.mp-pp .eq-btn:focus{display:block;width:100%;margin:8px 0 0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--hover);color:var(--muted);font:inherit;font-size:13px;font-weight:700;text-align:center;opacity:.75;cursor:default;pointer-events:none;filter:none;transform:none;box-shadow:none;outline:0}
 </style>
 
 <div class="wrap" dir="rtl">
@@ -1507,7 +1508,7 @@ function mpPop(i){const x=mpStats(i.code);
   <div class="nums"><div><b>${fmt(x.tr)}</b>مكوّن</div><div><b>${fmt(x.t)}</b>متكوّن</div><div><b>${fmt(x.f)}</b>إناث</div></div>
   <div><span class="l">الولاية:</span> ${esc(MWN[i.w])} (${i.w})</div><div><span class="l">البلدية:</span> ${esc(i.commune)}</div><div><span class="l">الطبيعة:</span> ${esc(i.nature||'-')}</div>
   <div><span class="l">العنوان:</span> ${esc(i.addr||'-')}</div>${i.phone?`<div><span class="l">الهاتف:</span> <bdi>${esc(i.phone)}</bdi></div>`:''}${i.email?`<div><span class="l">البريد:</span> <bdi>${esc(i.email)}</bdi></div>`:''}
-  <div class="dm"><span class="l">المجال</span><b>${esc(DOM[i.code]||'غير محدد')}</b></div></div>`}
+  <div class="dm"><span class="l">المجال</span><b>${esc(DOM[i.code]||'غير محدد')}</b></div><button type="button" class="eq-btn" disabled aria-disabled="true" tabindex="-1">عرض التجهيزات</button></div>`}
 function initMap(){
   if(MP){MP.map.invalidateSize();return}
   if(!window.L){$('mpMap').innerHTML='<div class="empty">تعذّر تحميل مكتبة الخريطة. تحقق من الاتصال بالإنترنت ثم أعد فتح الصفحة.</div>';return}
