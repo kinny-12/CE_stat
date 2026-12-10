@@ -913,6 +913,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 @media(max-width:820px){.mp-card{flex-direction:column-reverse;height:auto;min-height:0}.mp-side{flex:none;max-height:260px;border-inline-end:0;border-top:1px solid var(--line)}.mp-mapw{height:62vh;min-height:360px;flex:none}.mp-leg{display:none}}
 .leaflet-tile-pane{transition:filter .4s ease}
 .mp-mv .leaflet-tile-pane{filter:blur(2.5px)}
+.leaflet-overlay-pane{transition:opacity .35s ease}
+.mp-mv .leaflet-overlay-pane{opacity:0}
 .mp-pp .eq-btn,.mp-pp .eq-btn:hover,.mp-pp .eq-btn:active,.mp-pp .eq-btn:focus{display:block;width:100%;margin:8px 0 0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--hover);color:var(--muted);font:inherit;font-size:13px;font-weight:700;text-align:center;opacity:.75;cursor:default;pointer-events:none;filter:none;transform:none;box-shadow:none;outline:0}
 </style>
 
@@ -1547,7 +1549,7 @@ function initMap(){
   {const box=map.getContainer();let mv=false,ld=true,tm=0;
    const clr=()=>{clearTimeout(tm);if(!mv&&ld)box.classList.remove('mp-mv')};
    map.on('movestart',()=>{if(!S.fl)return;mv=true;ld=false;clearTimeout(tm);box.classList.add('mp-mv')});
-   map.on('moveend',()=>{S.fl=false;mv=false;clearTimeout(tm);tm=setTimeout(()=>{ld=true;clr()},1400);if(ld)clr()});
+   map.on('moveend',()=>{S.fl=false;[osm,lite,sat].forEach(l=>{l.options.updateWhenZooming=false});mv=false;clearTimeout(tm);tm=setTimeout(()=>{ld=true;clr()},1400);if(ld)clr()});
    [osm,lite,sat].forEach(l=>{l.on('loading',()=>{ld=false});l.on('load',()=>{ld=true;setTimeout(clr,120)})})}
   /* طبقة سفلية منخفضة الدقة تملأ المساحات الفارغة أثناء الابتعاد، فلا تظهر مربعات تنقصها الصور */
   {const uo=(n,a,b)=>({minNativeZoom:n,maxNativeZoom:n,minZoom:a,maxZoom:b,zIndex:0,keepBuffer:2,updateWhenZooming:true,updateWhenIdle:false,updateInterval:100}),U=url=>[L.tileLayer(url,uo(6,0,10)),L.tileLayer(url,uo(11,10,17))];
@@ -1581,11 +1583,12 @@ function initMap(){
     for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const u=lay===osm?'https://'+['a','b','c'][(x+y)%3]+'.tile.openstreetmap.org/'+zz+'/'+x+'/'+y+'.png':lay.getTileUrl({x,y,z:zz});(new Image()).src=u}}catch(e){}}
   /* تنقّل سلس: مدة تتكيّف مع المسافة وفرق التكبير، وإلغاء أي رحلة سابقة معلّقة */
   function go(center,zoom,after){const cur=map.getCenter(),km=cur.distanceTo(center)/1000,dz=Math.abs(zoom-map.getZoom()),tok=S.fly=(S.fly||0)+1;
-    map.closePopup();prefetch(center,zoom);
+    map.closePopup();prefetch(center,zoom);const zin=zoom>map.getZoom()+.5;if(zin)for(let z=Math.round(map.getZoom())+1;z<Math.round(zoom);z++)prefetch(center,z);[osm,lite,sat].forEach(l=>{l.options.updateWhenZooming=zin});
     if(km<.05&&dz<.2){after&&after();return}
     const dur=Math.min(2.6,Math.max(.9,.55+km/900+dz*.09));
     S.fl=true;map.flyTo(center,zoom,{duration:dur});
-    if(after)map.once('moveend',()=>{if(tok===S.fly)after()})}
+    if(after)map.once('moveend',()=>{if(tok===S.fly)after()})
+    }
   function viewOf(b,max){if(map._getBoundsCenterZoom)return map._getBoundsCenterZoom(b,{padding:[40,40],maxZoom:max});return{center:b.getCenter(),zoom:Math.min(max,map.getBoundsZoom(b))}}
   const base={color:'#8392a8',weight:.7,fillColor:'#8392a8',fillOpacity:.18},hot={color:'#0f8f86',weight:1.6,fillColor:'#0f8f86',fillOpacity:.28},sel={color:'#2b4c8c',weight:3,fillColor:'#2b4c8c',fillOpacity:.38};
   function styleAll(){Object.entries(S.wl).forEach(([w,l])=>l.setStyle(w===S.curW?sel:hot));if(S.sel!==S.curI){if(S.sel)S.mk[S.sel].setIcon(icon(false));if(S.curI)S.mk[S.curI].setIcon(icon(true));S.sel=S.curI}}
