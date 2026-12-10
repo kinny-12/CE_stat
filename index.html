@@ -1512,7 +1512,7 @@ function initMap(){
   if(MP){MP.map.invalidateSize();return}
   if(!window.L){$('mpMap').innerHTML='<div class="empty">تعذّر تحميل مكتبة الخريطة. تحقق من الاتصال بالإنترنت ثم أعد فتح الصفحة.</div>';return}
   const map=L.map('mpMap',{zoomControl:true,zoomSnap:.25,maxZoom:19,preferCanvas:true}).setView([28.2,2.6],5);
-  const tl=(u,o)=>L.tileLayer(u,Object.assign({maxZoom:19,maxNativeZoom:18,updateWhenZooming:true,updateWhenIdle:false,updateInterval:120,keepBuffer:3},o));
+  const tl=(u,o)=>L.tileLayer(u,Object.assign({maxZoom:19,maxNativeZoom:18,updateWhenZooming:false,updateWhenIdle:true,keepBuffer:3},o));
   /* خريطة الشوارع: الجزائر واضحة، وما حولها (الدول الحدودية والبحر) مموَّه FLOU */
   const ALGR=[];try{WILAYAS_GJ.features.forEach(f=>{const g=f.geometry,ps=g.type==='Polygon'?[g.coordinates]:g.coordinates;ps.forEach(p=>{const r=p[0];let a=90,b=-90,c=180,d=-180;r.forEach(q=>{if(q[1]<a)a=q[1];if(q[1]>b)b=q[1];if(q[0]<c)c=q[0];if(q[0]>d)d=q[0]});ALGR.push({r,a,b,c,d})})})}catch(e){}
   const CANF=typeof CanvasRenderingContext2D!=='undefined'&&'filter' in CanvasRenderingContext2D.prototype;
@@ -1530,7 +1530,7 @@ function initMap(){
     img.onerror=e=>done(e,t);
     img.src='https://'+['a','b','c'][(sx+sy)%3]+'.tile.openstreetmap.org/'+nz+'/'+sx+'/'+sy+'.png';
     return t}});
-  const osm=new BlurOSM({maxZoom:19,updateWhenZooming:true,updateWhenIdle:false,updateInterval:120,keepBuffer:3,attribution:'© OpenStreetMap'});
+  const osm=new BlurOSM({maxZoom:19,updateWhenZooming:false,updateWhenIdle:true,keepBuffer:3,attribution:'© OpenStreetMap'});
   const lite=tl('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO'});
   const sat=tl('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'© Esri, Maxar'});
   osm.addTo(map);
@@ -1540,6 +1540,11 @@ function initMap(){
    map.on('movestart',()=>{mv=true;ld=false;clearTimeout(tm);box.classList.add('mp-mv')});
    map.on('moveend',()=>{mv=false;clearTimeout(tm);tm=setTimeout(()=>{ld=true;clr()},1400);if(ld)clr()});
    [osm,lite,sat].forEach(l=>{l.on('loading',()=>{ld=false});l.on('load',()=>{ld=true;setTimeout(clr,120)})})}
+  /* طبقة سفلية منخفضة الدقة تملأ المساحات الفارغة أثناء الابتعاد، فلا تظهر مربعات تنقصها الصور */
+  {const uo={minNativeZoom:6,maxNativeZoom:6,maxZoom:11,zIndex:0,keepBuffer:2,updateWhenZooming:false,updateWhenIdle:false,updateInterval:200};
+   const UM=new Map([[osm,L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',uo)],[lite,L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',uo)],[sat,L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',uo)]]);
+   const sync=()=>UM.forEach((u,b)=>{const want=map.hasLayer(b);if(want&&!map.hasLayer(u))u.addTo(map);else if(!want&&map.hasLayer(u))map.removeLayer(u)});
+   map.on('layeradd layerremove',e=>{if(UM.has(e.layer))sync()});sync()}
   L.control.layers({'خريطة الشوارع':osm,'خريطة فاتحة':lite,'قمر صناعي':sat,'بلا خلفية':L.layerGroup()},null,{position:'topleft'}).addTo(map);
   L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
   const ALG=L.latLngBounds([[18.9,-8.7],[37.1,12]]);
