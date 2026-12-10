@@ -189,6 +189,14 @@ dialog#cmpDlg::backdrop{background:rgba(10,16,30,.55)}
 .cmp-mx th,.cmp-mx td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:center}.cmp-mx thead th{background:var(--surface)}
 .cmp-mx th.r{position:sticky;right:0;background:var(--surface);text-align:right;min-width:200px;box-shadow:-1px 0 0 var(--line);z-index:1}
 .cmp-mx th.v b{display:block;direction:ltr;font-size:11px;color:var(--total);margin-bottom:4px}.cmp-mx th.v span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);margin:auto;max-height:140px;white-space:nowrap;font-weight:500;font-size:11.5px}
+.cmp-add{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s ease,visibility 0s .3s}
+.cmp-add>div{overflow:hidden;min-height:0}
+.cmp-card.open .cmp-add,#cmpDlg.sx .cmp-add{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s ease}
+.cmp-more{margin-top:10px;width:100%;font:inherit;font-size:12.5px;font-weight:700;padding:6px 10px;border:1px dashed var(--sub);background:transparent;color:var(--sub);border-radius:8px;cursor:pointer}
+.cmp-more:hover{background:color-mix(in srgb,var(--sub) 12%,transparent)}
+#cmpDlg.sx .cmp-more{display:none}
+#cmpAdd[aria-pressed=true]{background:var(--sub);border-color:var(--sub);color:#fff}
+#cmpDlg:not(.sx) .cmp-mx td.s{background:transparent;color:transparent}
 .cmp-mx td.p{background:var(--total);color:#fff}.cmp-mx td.s{background:color-mix(in srgb,var(--sub) 18%,transparent);color:var(--sub)}
 .updh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:1}
 .updh h3{margin:0;font-size:1.15rem}
@@ -1009,7 +1017,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div class="upbar"><b>المجالات والشعب</b><span class="grow">مقارنة المجالات الـ17 بالشعب المناسبة لها (أساسية وإضافية).</span><button type="button" id="cmpOpen" class="btnp">عرض المقارنة</button></div>
   <dialog id="cmpDlg" aria-labelledby="cmpT">
     <div class="updh"><h3 id="cmpT">المجالات والشعب المناسبة لها</h3><button type="button" id="cmpX" aria-label="إغلاق">إغلاق</button></div>
-    <div class="cmp-tb"><input type="search" id="cmpQ" placeholder="ابحث عن مجال أو شعبة أو رمز (مثل ELE)" aria-label="بحث"><div class="cmp-seg" role="group" aria-label="طريقة العرض"><button type="button" id="cmpVc" aria-pressed="true">بطاقات</button><button type="button" id="cmpVm" aria-pressed="false">مصفوفة</button></div><button type="button" id="cmpXl" class="btnp">تصدير Excel مفصّل</button><div class="cmp-lg"><span><i style="background:var(--total)"></i>أساسية</span><span><i style="background:var(--sub)"></i>إضافية</span></div></div>
+    <div class="cmp-tb"><input type="search" id="cmpQ" placeholder="ابحث عن مجال أو شعبة أو رمز (مثل ELE)" aria-label="بحث"><div class="cmp-seg" role="group" aria-label="طريقة العرض"><button type="button" id="cmpVc" aria-pressed="true">بطاقات</button><button type="button" id="cmpVm" aria-pressed="false">مصفوفة</button></div><button type="button" id="cmpXl" class="btnp">تصدير Excel مفصّل</button><button type="button" id="cmpAdd" aria-pressed="false">عرض الشعب الإضافية</button><div class="cmp-lg"><span><i style="background:var(--total)"></i>أساسية</span><span><i style="background:var(--sub)"></i>إضافية</span></div></div>
     <div class="updb"><div id="cmpCards" class="cmp-cards"></div><div id="cmpMx" class="cmp-mx" hidden></div><div id="cmpEm" class="empty" hidden>لا توجد نتائج مطابقة</div><p class="hint">المطابقة تقديرية، مبنية على طبيعة كل مجال واسم كل شعبة.</p></div>
   </dialog>
   <dialog id="upDlg" aria-labelledby="upT">
@@ -1542,10 +1550,12 @@ function initMap(){
    map.on('moveend',()=>{S.fl=false;mv=false;clearTimeout(tm);tm=setTimeout(()=>{ld=true;clr()},1400);if(ld)clr()});
    [osm,lite,sat].forEach(l=>{l.on('loading',()=>{ld=false});l.on('load',()=>{ld=true;setTimeout(clr,120)})})}
   /* طبقة سفلية منخفضة الدقة تملأ المساحات الفارغة أثناء الابتعاد، فلا تظهر مربعات تنقصها الصور */
-  {const uo={minNativeZoom:6,maxNativeZoom:6,maxZoom:11,zIndex:0,keepBuffer:2,updateWhenZooming:false,updateWhenIdle:false,updateInterval:200};
-   const UM=new Map([[osm,L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',uo)],[lite,L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',uo)],[sat,L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',uo)]]);
-   const sync=()=>UM.forEach((u,b)=>{const want=map.hasLayer(b);if(want&&!map.hasLayer(u))u.addTo(map);else if(!want&&map.hasLayer(u))map.removeLayer(u)});
-   map.on('layeradd layerremove',e=>{if(UM.has(e.layer))sync()});sync()}
+  {const uo=(n,a,b)=>({minNativeZoom:n,maxNativeZoom:n,minZoom:a,maxZoom:b,zIndex:0,keepBuffer:2,updateWhenZooming:true,updateWhenIdle:false,updateInterval:100}),U=url=>[L.tileLayer(url,uo(6,0,10)),L.tileLayer(url,uo(11,10,17))];
+   const UM=new Map([[osm,U('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png')],[lite,U('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png')],[sat,U('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}')]]);
+   const sync=()=>UM.forEach((us,b)=>{const want=map.hasLayer(b);us.forEach(u=>{if(want&&!map.hasLayer(u))u.addTo(map);else if(!want&&map.hasLayer(u))map.removeLayer(u)})});
+   map.on('layeradd layerremove',e=>{if(UM.has(e.layer))sync()});sync();
+   /* جلب مسبق لصور الجزائر كلها للطبقة السفلية، فتظهر فورًا عند الابتعاد */
+   for(let x=30;x<=34;x++)for(let y=24;y<=28;y++)(new Image()).src='https://'+'abc'[(x+y)%3]+'.tile.openstreetmap.org/6/'+x+'/'+y+'.png'}
   L.control.layers({'خريطة الشوارع':osm,'خريطة فاتحة':lite,'قمر صناعي':sat,'بلا خلفية':L.layerGroup()},null,{position:'topleft'}).addTo(map);
   L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
   const ALG=L.latLngBounds([[18.9,-8.7],[37.1,12]]);
@@ -1610,7 +1620,7 @@ const M=[['النسيج والجلود',['THC','CPX','HTE'],['ART','TAG','AIG']]
 const codes=Object.keys(B),chip=(k,t)=>`<span class="cmp-c ${t}"><b>${k}</b>${B[k]}</span>`;
 let built=false;
 function build(){if(built)return;built=true;
- $('cmpCards').innerHTML=M.map((m,i)=>`<article class="cmp-card" data-i="${i}"><h4><span class="cmp-n">${i+1}</span>${m[0]}</h4><div class="cmp-lb">الشعب الأساسية (${m[1].length})</div><div class="cmp-ch">${m[1].map(k=>chip(k,'p')).join('')}</div><div class="cmp-lb">الشعب الإضافية (${m[2].length})</div><div class="cmp-ch">${m[2].map(k=>chip(k,'s')).join('')}</div></article>`).join('');
+ $('cmpCards').innerHTML=M.map((m,i)=>`<article class="cmp-card" data-i="${i}"><h4><span class="cmp-n">${i+1}</span>${m[0]}</h4><div class="cmp-lb">الشعب الأساسية (${m[1].length})</div><div class="cmp-ch">${m[1].map(k=>chip(k,'p')).join('')}</div><div class="cmp-add"><div><div class="cmp-lb">الشعب الإضافية (${m[2].length})</div><div class="cmp-ch">${m[2].map(k=>chip(k,'s')).join('')}</div></div></div><button type="button" class="cmp-more" aria-expanded="false" data-n="${m[2].length}">عرض الشعب الإضافية (${m[2].length})</button></article>`).join('');
  $('cmpMx').innerHTML=`<table><thead><tr><th class="r">المجال</th>${codes.map(k=>`<th class="v" title="${B[k]}"><b>${k}</b><span>${B[k]}</span></th>`).join('')}</tr></thead><tbody>${M.map((m,i)=>`<tr data-i="${i}"><th class="r">${i+1}. ${m[0]}</th>${codes.map(k=>m[1].includes(k)?'<td class="p" title="أساسية">●</td>':m[2].includes(k)?'<td class="s" title="إضافية">○</td>':'<td></td>').join('')}</tr>`).join('')}</tbody></table>`}
 function filt(){const q=$('cmpQ').value.trim().toLowerCase();let n=0;M.forEach((m,i)=>{const h=(m[0]+' '+[...m[1],...m[2]].map(k=>k+' '+B[k]).join(' ')).toLowerCase(),ok=!q||h.includes(q);n+=ok;document.querySelector(`.cmp-card[data-i="${i}"]`).hidden=!ok;document.querySelector(`#cmpMx tr[data-i="${i}"]`).hidden=!ok});$('cmpEm').hidden=n>0}
 function view(m){$('cmpCards').hidden=m;$('cmpMx').hidden=!m;$('cmpVc').setAttribute('aria-pressed',!m);$('cmpVm').setAttribute('aria-pressed',m)}
@@ -1626,6 +1636,8 @@ $('cmpXl').onclick=async()=>{const b=$('cmpXl'),t=b.textContent;
   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
  }catch(e){if(e&&e.code==='declined')return;b.textContent='تعذّر التنزيل';setTimeout(()=>{b.textContent=t},2500)}};
 $('cmpQ').oninput=filt;$('cmpVc').onclick=()=>view(false);$('cmpVm').onclick=()=>view(true);
+$('cmpCards').addEventListener('click',e=>{const b=e.target.closest('.cmp-more');if(!b)return;const c=b.closest('.cmp-card'),on=c.classList.toggle('open');b.setAttribute('aria-expanded',on);b.textContent=(on?'إخفاء':'عرض')+' الشعب الإضافية ('+b.dataset.n+')'});
+$('cmpAdd').onclick=()=>{const d=$('cmpDlg'),on=d.classList.toggle('sx'),a=$('cmpAdd');a.setAttribute('aria-pressed',on);a.textContent=on?'إخفاء الشعب الإضافية':'عرض الشعب الإضافية'};
 })();
 initFilters();render();
 </script>
