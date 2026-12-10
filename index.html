@@ -1538,8 +1538,8 @@ function initMap(){
   /* تمويه مؤقت أثناء حركة التقريب يخفي تبكسل الصور المكبّرة، ثم يزول بنعومة عند اكتمال التحميل */
   {const box=map.getContainer();let mv=false,ld=true,tm=0;
    const clr=()=>{clearTimeout(tm);if(!mv&&ld)box.classList.remove('mp-mv')};
-   map.on('movestart',()=>{mv=true;ld=false;clearTimeout(tm);box.classList.add('mp-mv')});
-   map.on('moveend',()=>{mv=false;clearTimeout(tm);tm=setTimeout(()=>{ld=true;clr()},1400);if(ld)clr()});
+   map.on('movestart',()=>{if(!S.fl)return;mv=true;ld=false;clearTimeout(tm);box.classList.add('mp-mv')});
+   map.on('moveend',()=>{S.fl=false;mv=false;clearTimeout(tm);tm=setTimeout(()=>{ld=true;clr()},1400);if(ld)clr()});
    [osm,lite,sat].forEach(l=>{l.on('loading',()=>{ld=false});l.on('load',()=>{ld=true;setTimeout(clr,120)})})}
   /* طبقة سفلية منخفضة الدقة تملأ المساحات الفارغة أثناء الابتعاد، فلا تظهر مربعات تنقصها الصور */
   {const uo={minNativeZoom:6,maxNativeZoom:6,maxZoom:11,zIndex:0,keepBuffer:2,updateWhenZooming:false,updateWhenIdle:false,updateInterval:200};
@@ -1574,7 +1574,7 @@ function initMap(){
     map.closePopup();prefetch(center,zoom);
     if(km<.05&&dz<.2){after&&after();return}
     const dur=Math.min(2.6,Math.max(.9,.55+km/900+dz*.09));
-    map.flyTo(center,zoom,{duration:dur});
+    S.fl=true;map.flyTo(center,zoom,{duration:dur});
     if(after)map.once('moveend',()=>{if(tok===S.fly)after()})}
   function viewOf(b,max){if(map._getBoundsCenterZoom)return map._getBoundsCenterZoom(b,{padding:[40,40],maxZoom:max});return{center:b.getCenter(),zoom:Math.min(max,map.getBoundsZoom(b))}}
   const base={color:'#8392a8',weight:.7,fillColor:'#8392a8',fillOpacity:.18},hot={color:'#0f8f86',weight:1.6,fillColor:'#0f8f86',fillOpacity:.28},sel={color:'#2b4c8c',weight:3,fillColor:'#2b4c8c',fillOpacity:.38};
