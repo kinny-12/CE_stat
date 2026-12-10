@@ -879,7 +879,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .mp-w.on .mp-wh,.mp-wh:hover{background:var(--hover)}
 .mp-n{background:var(--total);color:#fff;border-radius:6px;font-size:11px;padding:0 7px}
 .mp-c{margin-inline-start:auto;color:var(--muted);font-weight:500;font-size:12px}
-.mp-ins{display:none;padding-bottom:6px}.mp-w.on .mp-ins{display:block}
+.mp-ins{display:block;overflow:hidden;max-height:0;padding-bottom:0;visibility:hidden;transition:max-height .32s ease,padding .32s ease,visibility 0s .32s}.mp-w.on .mp-ins{padding-bottom:6px;visibility:visible;transition:max-height .32s ease,padding .32s ease}
 .mp-it{width:100%;border:0;border-radius:0;background:none;text-align:right;padding:7px 22px 7px 14px;font-size:13px;border-inline-start:3px solid transparent;display:block}
 .mp-it:hover,.mp-it.on{background:var(--hover);border-inline-start-color:var(--warn)}
 .mp-it small{display:block;color:var(--muted)}
@@ -1551,16 +1551,35 @@ function initMap(){
   MAPI.forEach(i=>{const m=L.marker([i.lat,i.lng],{icon:icon(false),title:i.name}).bindPopup(()=>mpPop(i),{autoPanPadding:[40,40]}).addTo(map);m.on('click',()=>selI(i.code,false));S.mk[i.code]=m});
   function list(f=''){$('mpList').innerHTML=wc.map(w=>{const it=byW[w].filter(i=>!f||(MWN[w]+i.name+i.commune).includes(f));if(!it.length)return'';
     return `<div class="mp-w${S.curW===w?' on':''}" data-w="${w}"><button type="button" class="mp-wh"><span class="mp-n">${w}</span>${esc(MWN[w])}<span class="mp-c">${it.length} مؤسسة</span></button><div class="mp-ins">${it.map(i=>`<button type="button" class="mp-it${S.curI===i.code?' on':''}" data-c="${i.code}">${esc(i.name)}<small>${esc(i.commune)} · ${i.code}</small></button>`).join('')}</div></div>`}).join('')}
-  function refresh(){list($('mpQ').value.trim());const a=document.querySelector('.mp-w.on');a&&a.scrollIntoView({block:'nearest'})}
+  function refresh(){list($('mpQ').value.trim());mark()}
+  /* تحديث القائمة بتبديل الفئات فقط (بدل إعادة بنائها) مع انزلاق ناعم */
+  function mark(){const Lc=$('mpList');
+    Lc.querySelectorAll('.mp-w').forEach(w=>{const on=w.dataset.w===S.curW;w.classList.toggle('on',on);const n=w.querySelector('.mp-ins');if(n){if(!on&&n.style.maxHeight==='none'){n.style.maxHeight=n.scrollHeight+'px';n.offsetHeight}n.style.maxHeight=on?n.scrollHeight+'px':'0px';if(on)setTimeout(()=>{if(w.classList.contains('on'))n.style.maxHeight='none'},360)}});
+    Lc.querySelectorAll('.mp-it').forEach(b=>b.classList.toggle('on',b.dataset.c===S.curI));
+    clearTimeout(S.st);S.st=setTimeout(()=>{const t=Lc.querySelector(S.curI?'.mp-it.on':'.mp-w.on .mp-wh');if(!t)return;const r=t.getBoundingClientRect(),c=Lc.getBoundingClientRect(),top=r.top-c.top,bot=r.bottom-c.bottom;
+      if(!S.curI)Lc.scrollBy({top:top-8,behavior:'smooth'});else if(top<8)Lc.scrollBy({top:top-8,behavior:'smooth'});else if(bot>-8)Lc.scrollBy({top:bot+8,behavior:'smooth'})},340)}
+  /* جلب مسبق لصور الخريطة عند الوجهة قبل وصول الحركة */
+  function prefetch(c,z){try{const lay=[osm,lite,sat].find(l=>map.hasLayer(l));if(!lay)return;const zz=Math.min(Math.round(z),18),sz=map.getSize(),p=map.project(c,zz),f=Math.pow(2,z-zz),hx=sz.x/2*f+128,hy=sz.y/2*f+128,n=1<<zz;
+    const x0=Math.max(0,Math.floor((p.x-hx)/256)),x1=Math.min(n-1,Math.floor((p.x+hx)/256)),y0=Math.max(0,Math.floor((p.y-hy)/256)),y1=Math.min(n-1,Math.floor((p.y+hy)/256));
+    if((x1-x0+1)*(y1-y0+1)>40)return;
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const u=lay===osm?'https://'+['a','b','c'][(x+y)%3]+'.tile.openstreetmap.org/'+zz+'/'+x+'/'+y+'.png':lay.getTileUrl({x,y,z:zz});(new Image()).src=u}}catch(e){}}
+  /* تنقّل سلس: مدة تتكيّف مع المسافة وفرق التكبير، وإلغاء أي رحلة سابقة معلّقة */
+  function go(center,zoom,after){const cur=map.getCenter(),km=cur.distanceTo(center)/1000,dz=Math.abs(zoom-map.getZoom()),tok=S.fly=(S.fly||0)+1;
+    map.closePopup();prefetch(center,zoom);
+    if(km<.05&&dz<.2){after&&after();return}
+    const dur=Math.min(2.6,Math.max(.9,.55+km/900+dz*.09));
+    map.flyTo(center,zoom,{duration:dur});
+    if(after)map.once('moveend',()=>{if(tok===S.fly)after()})}
+  function viewOf(b,max){if(map._getBoundsCenterZoom)return map._getBoundsCenterZoom(b,{padding:[40,40],maxZoom:max});return{center:b.getCenter(),zoom:Math.min(max,map.getBoundsZoom(b))}}
   const base={color:'#8392a8',weight:.7,fillColor:'#8392a8',fillOpacity:.18},hot={color:'#0f8f86',weight:1.6,fillColor:'#0f8f86',fillOpacity:.28},sel={color:'#2b4c8c',weight:3,fillColor:'#2b4c8c',fillOpacity:.38};
   function styleAll(){Object.entries(S.wl).forEach(([w,l])=>l.setStyle(w===S.curW?sel:hot));if(S.sel!==S.curI){if(S.sel)S.mk[S.sel].setIcon(icon(false));if(S.curI)S.mk[S.curI].setIcon(icon(true));S.sel=S.curI}}
-  function selW(w){S.curW=w;S.curI=null;map.closePopup();styleAll();refresh();const l=S.wl[w];
-    map.flyToBounds(l?l.getBounds():L.latLngBounds(byW[w].map(i=>[i.lat,i.lng])).pad(.4),{duration:1.1,padding:[40,40],maxZoom:11})}
-  function selI(c,fly){const i=MAPI.find(x=>x.code===c);S.curW=i.w;S.curI=c;styleAll();refresh();
-    if(fly){map.flyTo([i.lat,i.lng],15,{duration:1.2});map.once('moveend',()=>S.mk[c].openPopup())}}
+  function selW(w){S.curW=w;S.curI=null;map.closePopup();styleAll();mark();const l=S.wl[w];
+    {const t=viewOf(l?l.getBounds():L.latLngBounds(byW[w].map(i=>[i.lat,i.lng])).pad(.4),11);go(t.center,t.zoom)}}
+  function selI(c,fly){const i=MAPI.find(x=>x.code===c);S.curW=i.w;S.curI=c;styleAll();mark();
+    if(fly)go(L.latLng(i.lat,i.lng),15,()=>S.mk[c].openPopup())}
   $('mpList').addEventListener('click',e=>{const it=e.target.closest('.mp-it'),wh=e.target.closest('.mp-wh');if(it)selI(it.dataset.c,true);else if(wh)selW(wh.parentNode.dataset.w)});
   $('mpQ').oninput=refresh;
-  $('mpAll').onclick=()=>{S.curW=S.curI=null;styleAll();refresh();map.closePopup();map.flyToBounds(ALG,{duration:1.4})};
+  $('mpAll').onclick=()=>{S.curW=S.curI=null;styleAll();mark();const t=viewOf(ALG,19);go(t.center,t.zoom)};
   const card=$('mpCard'),fs=$('mpFs');
   function full(on){card.classList.toggle('mp-full',on);fs.setAttribute('aria-pressed',on);fs.textContent=on?'إغلاق ملء الشاشة':'ملء الشاشة';document.body.style.overflow=on?'hidden':'';setTimeout(()=>map.invalidateSize(),60)}
   fs.onclick=()=>full(!card.classList.contains('mp-full'));
