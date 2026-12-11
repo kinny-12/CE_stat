@@ -1125,6 +1125,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <button type="button" data-go="spec">التخصصات</button>
   <button type="button" data-go="trn">المكونون</button>
   <button type="button" data-go="map">الخريطة التفاعلية</button>
+  <button type="button" data-go="eqp" disabled aria-disabled="true" title="مغلقة">التجهيزات</button>
   <button type="button" data-go="par" disabled aria-disabled="true" title="مغلقة">الشراكة</button>
   <button type="button" data-go="dom">مجالات م إ (<bdi>CE</bdi>)</button>
   <button type="button" data-go="wil">ملخص الولايات</button>
@@ -1177,7 +1178,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div id="trMsg" class="empty">اختر مؤسسة من عوامل التصفية، أو اضغط على إحدى الرتب أعلاه لعرض قائمة المكونين</div>
   <div id="trBox" hidden>
     <div class="tools"><input id="tq" type="search" placeholder="بحث في اللقب أو الاسم أو الرتبة أو التخصص أو الشعبة" aria-label="بحث في المكونين"></div>
-    <p class="legend"><span style="--c:#1f8a5b">موضوع تحت تصرف هذه المؤسسة (قادم من مؤسسة أخرى)</span><span style="--c:#eab308">موضوع تحت التصرف في مؤسسة أخرى</span></p>
+    <p class="legend"><span style="--c:#1f8a5b">موضوع تحت تصرف هذه المؤسسة (قادم من مؤسسة أخرى)</span><span style="--c:#ea6a1f">موضوع تحت التصرف في مؤسسة أخرى</span></p>
     <div class="tablewrap"><table id="tT"><thead></thead><tbody></tbody></table></div>
   </div></details>
 
@@ -1379,7 +1380,7 @@ function renderTr(){
   const cnt=GR.map(g=>scope.filter(r=>r.tc===g[0]).length);
   const prevB=[...$('trStats').querySelectorAll('.tk b')].map(b=>+b.textContent.replace(/,/g,''));
   const prevW=[...$('trStats').querySelectorAll('.trbar i')].map(i=>i.style.width);
-  $('trStats').innerHTML=`<div class="trbar" aria-hidden="true">${GR.map((g,k)=>`<i style="width:${scope.length?cnt[k]/scope.length*100:0}%;background:${g[2]}"></i>`).join('')}</div><div class="trcards"><button type="button" class="tk tot" data-g="" aria-pressed="${!st.tg&&!st.tf}"><small>عدد المكونين</small><b>${fmt(scope.length)}</b><i>اضغط لإلغاء التحديد</i></button>${GR.map((g,k)=>`<button type="button" class="tk" data-g="${k}" aria-pressed="${st.tg===g[0]}" style="--c:${g[2]}"><small>${g[0]}</small><b>${fmt(cnt[k])}</b><i>${pct(cnt[k],scope.length)}</i></button>`).join('')}${[[1,'موضوع تحت التصرف في نفس المؤسسة','#1f8a5b'],[2,'موضوع تحت التصرف في مؤسسة أخرى','#eab308']].map(x=>{const n=scope.filter(r=>r.fl===x[0]).length;return`<button type="button" class="tk sit" data-f="${x[0]}" aria-pressed="${st.tf===x[0]}" style="--c:${x[2]}"><small>${x[1]}</small><b>${fmt(n)}</b><i>${pct(n,scope.length)}</i></button>`}).join('')}</div>`;
+  $('trStats').innerHTML=`<div class="trbar" aria-hidden="true">${GR.map((g,k)=>`<i style="width:${scope.length?cnt[k]/scope.length*100:0}%;background:${g[2]}"></i>`).join('')}</div><div class="trcards"><button type="button" class="tk tot" data-g="" aria-pressed="${!st.tg&&!st.tf}"><small>عدد المكونين</small><b>${fmt(scope.length)}</b><i>اضغط لإلغاء التحديد</i></button>${GR.map((g,k)=>`<button type="button" class="tk" data-g="${k}" aria-pressed="${st.tg===g[0]}" style="--c:${g[2]}"><small>${g[0]}</small><b>${fmt(cnt[k])}</b><i>${pct(cnt[k],scope.length)}</i></button>`).join('')}${[[1,'موضوع تحت التصرف في نفس المؤسسة','#1f8a5b'],[2,'موضوع تحت التصرف في مؤسسة أخرى','#ea6a1f']].map(x=>{const n=scope.filter(r=>r.fl===x[0]).length;return`<button type="button" class="tk sit" data-f="${x[0]}" aria-pressed="${st.tf===x[0]}" style="--c:${x[2]}"><small>${x[1]}</small><b>${fmt(n)}</b><i>${pct(n,scope.length)}</i></button>`}).join('')}</div>`;
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&prevB.length){
     $('trStats').querySelectorAll('.tk b').forEach((el,k)=>{
       const from=prevB[k],to=+el.textContent.replace(/,/g,'');
@@ -2354,5 +2355,14 @@ main>header{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:22px
 .leaflet-popup.mpc-pop .mp-pp.mpc header{background:color-mix(in srgb,#fff4dc 35%,transparent)}
 .leaflet-popup.mpc-pop .mp-pp.mpc{text-shadow:0 0 3px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.7)}
 .leaflet-popup.mpc-pop .mp-pp.mpc .eq-btn{background:color-mix(in srgb,var(--surface) 45%,transparent)}
+</style>
+<style>
+/* المكونون: حالة "الموضوع تحت التصرف" — أخضر (في نفس المؤسسة) وبرتقالي (في مؤسسة أخرى) */
+tr.dp1 td{background:color-mix(in srgb,#1f8a5b 13%,transparent)}
+tr.dp2 td{background:color-mix(in srgb,#ea6a1f 15%,transparent)}
+tr.dp1 td:first-child{box-shadow:inset -4px 0 0 #1f8a5b}
+tr.dp2 td:first-child{box-shadow:inset -4px 0 0 #ea6a1f}
+tbody tr.dp1:hover td{background:color-mix(in srgb,#1f8a5b 22%,transparent)}
+tbody tr.dp2:hover td{background:color-mix(in srgb,#ea6a1f 24%,transparent)}
 </style>
 </body></html>
