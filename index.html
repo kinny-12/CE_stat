@@ -22,6 +22,19 @@
 .mpc li small{display:block;font-size:10px;color:var(--muted)}
 .leaflet-container .mpc li a{color:var(--fg);text-decoration:none}.leaflet-container .mpc li a:hover{text-decoration:underline}
 .mpc footer{padding:0 14px 12px}</style>
+<style>.leaflet-popup.mpc-pop .leaflet-popup-content-wrapper,.leaflet-popup.mpc-pop .leaflet-popup-tip{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+.leaflet-popup.mpc-pop .leaflet-popup-content-wrapper{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25)}
+.mp-pp.mpc header{background:linear-gradient(135deg,rgba(31,58,110,.5),rgba(15,127,120,.5));text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.mp-pp.mpc div.bar,.mp-pp.mpc .n div,.mpc li small{color:var(--fg)}</style>
+<style>#msDlg{border-radius:14px;overflow-x:hidden;border:1px solid rgba(255,255,255,.25);background:color-mix(in srgb,var(--surface) 50%,transparent);color:var(--fg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(8,18,40,.35)}
+#msDlg::backdrop{background:rgba(5,12,30,.25);backdrop-filter:none}
+#msDlg .ms-h{background:linear-gradient(135deg,rgba(31,58,110,.5),rgba(15,127,120,.5));color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);border:0}
+#msDlg .ms-h h3,#msDlg .ms-h p{color:#fff}
+#msDlg #msX{font-size:0;background:transparent;border:0;color:#fff;cursor:pointer;align-self:flex-start}#msDlg #msX:before{content:"✕";font-size:18px}
+#msDlg .ms-b{background:transparent}
+#msDlg .ms-k{gap:0;border-bottom:1px solid var(--line);text-align:center}
+#msDlg .ms-k>*{background:transparent;border:0;border-radius:0;box-shadow:none}#msDlg .ms-k>*+*{border-inline-start:1px solid var(--line)}
+#msDlg input[type=search]{background:color-mix(in srgb,var(--surface) 60%,transparent);border-radius:8px}</style>
 </head><body>
 <title>إحصائيات مراكز الامتياز</title>
 <meta name="claude:search" content="لوحة إحصائيات تفاعلية عن مراكز الامتياز للتكوين المهني: عدد المتكونين حسب الولاية والمؤسسة والتخصص، مع مرشحات وجداول قابلة للفرز وقائمة المكونين. تشبه لوحات المعلومات (dashboard) بتصميم عربي من اليمين إلى اليسار.">
@@ -1082,8 +1095,34 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .mp-mv .leaflet-tile-pane{filter:none}
 .leaflet-overlay-pane{transition:opacity .35s ease}
 .mp-mv .leaflet-overlay-pane{opacity:0}
+.mp-mv .wlabel,.mp-mv .leaflet-tooltip-pane .wlabel{display:none!important}
+.wlabel{font-size:12px!important;line-height:1.4!important;white-space:nowrap!important;transform:none!important;width:auto!important}
 </style>
 
+<style id="mp-list-style">
+.mp-side{background:var(--surface)}
+.mp-tools{gap:8px;padding:12px;align-items:center}
+.mp-tools input{height:38px;padding:0 12px;padding-inline-start:36px;border-radius:9px;border:1px solid var(--line);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a98ab' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E") no-repeat right 12px center;font-size:13.5px}
+.mp-tools input:focus{outline:none;border-color:var(--total);box-shadow:0 0 0 3px color-mix(in srgb,var(--total) 18%,transparent)}
+.mp-all{height:38px;padding:0 14px;border-radius:9px;background:transparent;color:var(--total);border:1px solid var(--line);font-weight:700;font-size:13px}
+.mp-all:hover{background:var(--hover);border-color:var(--total);filter:none}
+.mp-list{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.mp-w{border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
+.mp-wh{gap:10px;padding:10px 14px;font-size:14px;font-weight:700;border-inline-start:3px solid transparent;transition:background .15s}
+.mp-w.sel .mp-wh{background:var(--hover);border-inline-start-color:var(--total)}
+.mp-w.on:not(.sel) .mp-wh:not(:hover){background:none}
+.mp-n{min-width:30px;padding:1px 6px;border-radius:7px;text-align:center;background:var(--total-soft);color:var(--total);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.mp-w.sel .mp-n{background:var(--total);color:#fff}
+.mp-c{font-size:12px;font-weight:400;color:var(--muted)}
+.mp-wh::after{content:"";flex:none;width:6px;height:6px;margin-inline-start:2px;border:solid var(--muted);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg);transition:transform .2s}
+.mp-w.on .mp-wh::after{transform:rotate(135deg)}
+.mp-ins{position:relative}
+.mp-ins::before{content:"";position:absolute;inset-block:2px 10px;inset-inline-start:29px;width:1px;background:var(--line)}
+.mp-it{padding:8px 14px;padding-inline-start:54px;font-size:13px;font-weight:500;line-height:1.45}
+.mp-it small{margin-top:1px;font-size:11.5px;font-weight:400}
+.mp-it:hover{background:var(--hover)}
+.mp-it.on{border-inline-start-color:var(--warn);background:var(--hover)}
+</style>
 <div class="wrap" dir="rtl">
 <nav id="menu" aria-label="القائمة">
   <button type="button" data-go="home" aria-current="page">الرئيسية</button>
@@ -1774,7 +1813,7 @@ function initMap(){
   function refresh(){list($('mpQ').value.trim());mark()}
   /* تحديث القائمة بتبديل الفئات فقط (بدل إعادة بنائها) مع انزلاق ناعم */
   function mark(){const Lc=$('mpList');
-    Lc.querySelectorAll('.mp-w').forEach(w=>{const on=w.dataset.w===S.curW;w.classList.toggle('on',on);const n=w.querySelector('.mp-ins');if(n){if(!on&&n.style.maxHeight==='none'){n.style.maxHeight=n.scrollHeight+'px';n.offsetHeight}n.style.maxHeight=on?n.scrollHeight+'px':'0px';if(on)setTimeout(()=>{if(w.classList.contains('on'))n.style.maxHeight='none'},360)}});
+    Lc.querySelectorAll('.mp-w').forEach(w=>{const on=w.dataset.w===S.curW;w.classList.toggle('on',on);w.classList.toggle('sel',on&&!S.curI);const n=w.querySelector('.mp-ins');if(n){if(!on&&n.style.maxHeight==='none'){n.style.maxHeight=n.scrollHeight+'px';n.offsetHeight}n.style.maxHeight=on?n.scrollHeight+'px':'0px';if(on)setTimeout(()=>{if(w.classList.contains('on'))n.style.maxHeight='none'},360)}});
     Lc.querySelectorAll('.mp-it').forEach(b=>b.classList.toggle('on',b.dataset.c===S.curI));
     clearTimeout(S.st);S.st=setTimeout(()=>{const t=Lc.querySelector(S.curI?'.mp-it.on':'.mp-w.on .mp-wh');if(!t)return;const r=t.getBoundingClientRect(),c=Lc.getBoundingClientRect(),top=r.top-c.top,bot=r.bottom-c.bottom;
       if(!S.curI)Lc.scrollBy({top:top-8,behavior:'smooth'});else if(top<8)Lc.scrollBy({top:top-8,behavior:'smooth'});else if(bot>-8)Lc.scrollBy({top:bot+8,behavior:'smooth'})},340)}
@@ -1785,7 +1824,7 @@ function initMap(){
     for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const u=lay===osm?'https://'+['a','b','c'][(x+y)%3]+'.tile.openstreetmap.org/'+zz+'/'+x+'/'+y+'.png':lay.getTileUrl({x,y,z:zz});(new Image()).src=u}}catch(e){}}
   /* تنقّل سلس: مدة تتكيّف مع المسافة وفرق التكبير، وإلغاء أي رحلة سابقة معلّقة */
   function go(center,zoom,after,fixedDur){const cur=map.getCenter(),km=cur.distanceTo(center)/1000,dz=Math.abs(zoom-map.getZoom()),tok=S.fly=(S.fly||0)+1;
-    map.closePopup();prefetch(center,zoom);const zin=zoom>map.getZoom()+.5;if(zin)for(let z=Math.round(map.getZoom())+1;z<Math.round(zoom);z++)prefetch(center,z);[osm,lite,sat].forEach(l=>{l.options.updateWhenZooming=zin});
+    map.closePopup();Object.values(S.wl).forEach(g=>g.eachLayer(l=>l.closeTooltip()));prefetch(center,zoom);const zin=zoom>map.getZoom()+.5;if(zin)for(let z=Math.round(map.getZoom())+1;z<Math.round(zoom);z++)prefetch(center,z);[osm,lite,sat].forEach(l=>{l.options.updateWhenZooming=zin});
     if(km<.05&&dz<.2){after&&after();return}
     const dur=fixedDur||Math.min(2.6,Math.max(.9,.55+km/900+dz*.09));
     S.fl=true;map.flyTo(center,zoom,{duration:dur});
@@ -1793,7 +1832,7 @@ function initMap(){
     }
   function viewOf(b,max){if(map._getBoundsCenterZoom)return map._getBoundsCenterZoom(b,{padding:[40,40],maxZoom:max});return{center:b.getCenter(),zoom:Math.min(max,map.getBoundsZoom(b))}}
   const base={color:'#8392a8',weight:.7,fillColor:'#8392a8',fillOpacity:.18},hot={color:'#0f8f86',weight:1.6,fillColor:'#0f8f86',fillOpacity:.28},sel={color:'#2b4c8c',weight:3,fillColor:'#2b4c8c',fillOpacity:.38};
-  function styleAll(){Object.entries(S.wl).forEach(([w,l])=>l.setStyle(w===S.curW?sel:hot));if(S.sel!==S.curI){if(S.sel)S.mk[S.sel].setIcon(icon(false));if(S.curI)S.mk[S.curI].setIcon(icon(true));S.sel=S.curI}names()}
+  function styleAll(){Object.entries(S.wl).forEach(([w,l])=>l.setStyle(w===S.curW?(S.curI?{color:'#0f8f86',weight:1,fillColor:'#0f8f86',fillOpacity:0}:sel):hot));if(S.sel!==S.curI){if(S.sel)S.mk[S.sel].setIcon(icon(false));if(S.curI)S.mk[S.curI].setIcon(icon(true));S.sel=S.curI}names()}
   /* الاسم الكامل لمؤسسات الولاية المحددة */
   function names(show){S.ov&&S.ov.clearLayers();MAPI.forEach(i=>S.mk[i.code].unbindTooltip());if(!show||S.curI||!S.curW)return;const done=[];
     byW[S.curW].forEach(i=>{const m=S.mk[i.code];let r;for(const[d,o]of[['top',[0,-28]],['bottom',[0,2]],['right',[12,-14]],['left',[-12,-14]],['top',[0,-28]]]){m.unbindTooltip();m.bindTooltip(esc(i.name),{permanent:true,direction:d,offset:o,opacity:1,className:'mp-name'}).openTooltip();r=m.getTooltip().getElement().getBoundingClientRect();if(!done.some(q=>r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top))break}done.push(r)})}
@@ -1823,7 +1862,7 @@ function initMap(){
     const gj=WILAYAS_GJ,owner=new Map();
     gj.features.forEach((f,k)=>{const w=String(f.properties.id||'').padStart(2,'0');if(byW[w])owner.set(k,w)});
     S.geo=L.geoJSON(gj,{style:()=>base,onEachFeature:(f,l)=>{const w=owner.get(gj.features.indexOf(f));if(!w)return;l.setStyle(hot);(S.wl[w]??=L.featureGroup()).addLayer(l);
-      l.on({click:()=>selW(w),mouseover:()=>l.setStyle({weight:2.6}),mouseout:()=>l.setStyle(w===S.curW?sel:hot)});l.bindTooltip(MWN[w],{sticky:true,className:'wlabel'})}}).addTo(map);
+      l.on({click:()=>selW(w),mouseover:()=>l.setStyle({weight:2.6}),mouseout:()=>l.setStyle(w===S.curW?(S.curI?{color:'#0f8f86',weight:1,fillColor:'#0f8f86',fillOpacity:0}:sel):hot)});l.bindTooltip(MWN[w],{sticky:true,className:'wlabel'})}}).addTo(map);
     Object.values(S.mk).forEach(m=>m.setZIndexOffset(1000));
     const miss=wc.filter(w=>!S.wl[w]);if(miss.length)$('mpMap').insertAdjacentHTML('afterend','<div class="mp-msg">تعذّر مطابقة حدود: '+miss.map(w=>esc(MWN[w])).join('، ')+'</div>');
   }catch(e){console.warn(e)}
